@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card" style="max-width:520px;">
+  <h2 style="margin:0 0 12px 0;">Create account</h2>
+
+  <form method="post" novalidate>
+    {% csrf_token %}
+
+    <!-- Username -->
+    <div class="row">
+      <div style="width:100%;">
+        <label class="muted" for="{{ form.username.id_for_label }}">Username</label>
+        {{ form.username }}
+        {% if form.username.errors %}
+          <div class="flash">{{ form.username.errors|striptags }}</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Password -->
+    <div class="row" style="margin-top:10px;">
+      <div style="width:100%;">
+        <label class="muted" for="{{ form.password1.id_for_label }}">Password</label>
+        {{ form.password1 }}
+        {% if form.password1.errors %}
+          <div class="flash">{{ form.password1.errors|striptags }}</div>
+        {% endif %}
+        <label class="muted" style="display:flex;align-items:center;gap:8px;margin-top:6px;">
+          <input type="checkbox" id="toggle_pw1" />
+          <span>Show password</span>
+        </label>
+      </div>
+    </div>
+
+    <!-- Confirm Password -->
+    <div class="row" style="margin-top:10px;">
+      <div style="width:100%;">
+        <label class="muted" for="{{ form.password2.id_for_label }}">Confirm password</label>
+        {{ form.password2 }}
+        {% if form.password2.errors %}
+          <div class="flash">{{ form.password2.errors|striptags }}</div>
+        {% endif %}
+        <label class="muted" style="display:flex;align-items:center;gap:8px;margin-top:6px;">
+          <input type="checkbox" id="toggle_pw2" />
+          <span>Show password</span>
+        </label>
+      </div>
+    </div>
+
+    <!-- Submit -->
+    <div style="margin-top:14px;">
+      <button class="btn primary" type="submit">Register</button>
+    </div>
+
+    <!-- Tiny line link -->
+    <div class="muted" style="margin-top:8px; font-size:12px;">
+      Already have an account?
+      <a class="link" href="{% url 'login' %}">Login</a>
+    </div>
+  </form>
+</div>
+
+<script>
+  (function () {
+    const pw1 = document.getElementById('id_password1') || document.getElementById('{{ form.password1.id_for_label }}');
+    const pw2 = document.getElementById('id_password2') || document.getElementById('{{ form.password2.id_for_label }}');
+    const t1 = document.getElementById('toggle_pw1');
+    const t2 = document.getElementById('toggle_pw2');
+    if (t1 && pw1) t1.addEventListener('change', () => { pw1.type = t1.checked ? 'text' : 'password'; });
+    if (t2 && pw2) t2.addEventListener('change', () => { pw2.type = t2.checked ? 'text' : 'password'; });
+  }());
+</script>
+{% endblock %}

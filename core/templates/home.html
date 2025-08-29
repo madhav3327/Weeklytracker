@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block content %}
+  {% if not request.user.is_authenticated %}
+    <section class="hero">
+      <div class="card">
+        <span class="pill">Grow weekly</span>
+        <h1 class="title">Track every record and improve yourself.</h1>
+        <p class="subtitle">Set clear weekly goals, build momentum, and watch your progress climb. Stay consistent. Become unstoppable.</p>
+        <div class="muted">Today: <strong>{{ today }}</strong></div>
+        <div class="spacer"></div>
+        <div>
+          <a class="btn primary" href="?show=register">Create account</a>
+          <a class="btn" href="?show=login">I already have an account</a>
+        </div>
+      </div>
+
+      <div class="card">
+        {% if auth_mode == "register" %}
+          <h3 style="margin:0 0 10px 0;">Create your account</h3>
+          <form method="post" action="{% url 'register' %}">
+            {% csrf_token %}
+            {{ register_form.as_p }}
+            <div class="spacer"></div>
+            <button class="btn primary" type="submit">Register</button>
+            <a class="link" href="?show=login">&nbsp;&nbsp;Already have an account?</a>
+          </form>
+        {% else %}
+          <h3 style="margin:0 0 10px 0;">Welcome back</h3>
+          <form method="post" action="{% url 'login' %}">
+            {% csrf_token %}
+            {{ login_form.as_p }}
+            <div class="spacer"></div>
+            <button class="btn primary" type="submit">Login</button>
+            <a class="link" href="?show=register">&nbsp;&nbsp;Create a new account</a>
+          </form>
+        {% endif %}
+      </div>
+    </section>
+  {% else %}
+    <section class="card" style="margin-bottom:16px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
+        <div>
+          <div class="pill">Week {{ week_key }}</div>
+          <h2 style="margin:8px 0 0 0;">Today: {{ today }}</h2>
+          <div class="muted">
+            {% if avg_progress is not None %}
+              Average progress this week: <strong>{{ avg_progress }}%</strong>
+            {% else %}
+              Set goals to see average progress.
+            {% endif %}
+          </div>
+        </div>
+        <div class="right">
+          <a class="btn" href="{% url 'weeks_list' %}">Previous weeks</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <form method="post" action="{% url 'add_item' %}" style="display:flex; gap:10px; align-items:flex-end; flex-wrap:wrap;">
+        {% csrf_token %}
+        <div style="flex:1; min-width:240px;">
+          <label class="muted">Item name</label>
+          {{ add_form.name }}
+        </div>
+        <div style="width:160px;">
+          <label class="muted">Weekly goal</label>
+          {{ add_form.goal }}
+        </div>
+        <div>
+          <button class="btn primary" type="submit">Add</button>
+        </div>
+      </form>
+
+      <div class="spacer"></div>
+
+      <table>
+        <thead>
+          <tr>
+            <th style="width:40%">Item</th>
+            <th style="width:15%">Progress</th>
+            <th style="width:15%">Goal</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% if items %}
+            {% for item_id, item in items.items %}
+              <tr>
+                <td>{{ item.name }}</td>
+                <td>{{ item.count }}</td>
+                <td>{% if item.goal %}{{ item.goal }}{% else %}<span class="muted">—</span>{% endif %}</td>
+                <td>
+                  <a class="btn" href="{% url 'inc_item' item_id %}">+1</a>
+                  <a class="btn" href="{% url 'dec_item' item_id %}">-1</a>
+                  <form method="post" action="{% url 'delete_item' item_id %}" style="display:inline;">
+                    {% csrf_token %}
+                    <button class="btn" type="submit" onclick="return confirm('Delete this item?')">Delete</button>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+          {% else %}
+            <tr><td colspan="4" class="muted">No items yet. Add your first goal above (e.g., “Gym”, goal = 4).</td></tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </section>
+  {% endif %}
+{% endblock %}

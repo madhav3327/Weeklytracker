@@ -1,0 +1,101 @@
+<!-- core/templates/base.html -->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Track activity</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --bg-grad: radial-gradient(1200px 600px at 10% 10%, #a5b4fc33, transparent 40%),
+                 radial-gradient(1000px 500px at 90% 20%, #34d39933, transparent 40%),
+                 linear-gradient(180deg, #0b1220, #0b1220);
+      --card-bg: rgba(255,255,255,0.12);
+      --glass: rgba(255,255,255,0.12);
+      --border: rgba(255,255,255,0.25);
+      --muted: #a3a3a3;
+      --text: #e5e7eb;
+      --accent: #60a5fa;
+    }
+    *{box-sizing:border-box}
+    body {
+      margin:0; color:var(--text); font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      background: var(--bg-grad);
+      min-height:100dvh; padding: 24px;
+    }
+    header {
+      display:flex; align-items:center; justify-content:space-between; gap:16px;
+      margin-bottom:24px;
+    }
+    .brand { font-weight:700; letter-spacing:.3px; font-size:20px }
+    .nav { display:flex; align-items:center; gap:8px; }
+    .btn, .link {
+      display:inline-flex; align-items:center; gap:6px;
+      padding:8px 12px; border-radius:999px; text-decoration:none; color:var(--text);
+      border:1px solid var(--border); background: var(--glass); backdrop-filter: blur(8px);
+      transition: transform .05s ease, background .2s ease, border-color .2s ease;
+    }
+    .btn:hover { transform: translateY(-1px); border-color:#ffffff55; }
+    .link { padding: 0; border:none; background:none; }
+    .muted { color: var(--muted); }
+    .layout { max-width: 1100px; margin: 0 auto; }
+    .card {
+      background: var(--glass); border:1px solid var(--border); border-radius:16px;
+      padding: 20px; backdrop-filter: blur(10px);
+      box-shadow: 0 10px 30px #00000044;
+    }
+    .hero {
+      display:grid; grid-template-columns: 1.2fr .8fr; gap: 24px; align-items:stretch;
+    }
+    @media (max-width: 900px){ .hero{ grid-template-columns: 1fr; } }
+
+    .title { font-size: 42px; line-height:1.15; margin: 0 0 8px 0; }
+    .subtitle { color: var(--muted); margin: 0 0 16px 0; }
+    .pill {
+      display:inline-block; padding:6px 12px; border-radius:999px; border:1px solid var(--border);
+      background: #ffffff14; backdrop-filter: blur(6px); font-size: 12px; color:#d1d5db;
+    }
+
+    /* Form styling */
+    form .row { display:flex; gap:10px; }
+    form .row + .row { margin-top:10px; }
+    input[type="text"], input[type="number"], input[type="password"] {
+      width:100%; padding:10px 12px; border-radius:12px; border:1px solid var(--border);
+      background: #0b1220aa; color:var(--text); outline:none;
+    }
+    .primary { background: #2563eb; border-color: #2563eb; }
+    .primary:hover { background:#1d4ed8; border-color:#1d4ed8; }
+    table { width:100%; border-collapse: collapse; }
+    th, td { padding: 10px 8px; border-bottom: 1px solid #ffffff1e; }
+    th { text-align:left; font-weight:600; color:#cbd5e1; }
+    td .btn { padding:6px 10px; }
+    .spacer { height: 8px; }
+    .right { text-align:right; }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <header>
+      <div class="brand">Track activity</div>
+      <div class="nav">
+        {% if request.user.is_authenticated %}
+          <span class="muted">Hello, {{ request.user.username }}</span>
+          <a class="btn" href="{% url 'weeks_list' %}">Previous weeks</a>
+          <a class="btn" href="{% url 'logout' %}">Logout</a>
+        {% else %}
+          <a class="btn" href="{% url 'login' %}">Login</a>
+          <a class="btn" href="{% url 'register' %}">Register</a>
+        {% endif %}
+      </div>
+    </header>
+
+    {% if messages %}
+      <div class="card" style="margin-bottom:16px;">
+        {% for message in messages %}<div>{{ message }}</div>{% endfor %}
+      </div>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+  </div>
+</body>
+</html>
